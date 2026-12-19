@@ -1,3 +1,15 @@
+# Notre structure de découpage
+Niveau | Responsabilité 
+-- | -- |
+Epic | Capacité globale 
+Feature | Capacité fonctionnelle 
+User Story | Besoin contextualisé 
+Check | Vérification préalable
+Spike | Recherche pour lever une incertitude
+Task | Travail technique 
+
+
+
 # Definition of Ready
 - [ ] L’objectif est explicite.
 - [ ] La valeur attendue est identifiée.
