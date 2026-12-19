@@ -1,0 +1,10 @@
+- [ ] L’objectif est explicite.
+- [ ] La valeur attendue est identifiée.
+- [ ] Le périmètre est défini.
+- [ ] Les exclusions sont précisées si nécessaire.
+- [ ] Les critères d’acceptation sont vérifiables.
+- [ ] Les dépendances sont identifiées.
+- [ ] Le livrable attendu est défini.
+- [ ] Les décisions métier nécessaires ont été prises.
+- [ ] Le niveau d’autonomie est défini.
+- [ ] Les points d’arrêt nécessitant une intervention humaine sont identifiés.
