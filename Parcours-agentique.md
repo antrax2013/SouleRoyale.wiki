@@ -84,7 +84,7 @@ son environnement d’exécution.
 
 | ID | Epic | Compétences visées |
 |---|---|---|
-| AG01 | [[Maîtriser l’environnement agentique|AG 01 ‐ Maîtriser l’environnement agentique]] | Permissions, isolation, sécurité, configuration |
+| AG01 | [[AG01 – Maîtriser l’environnement agentique|AG 01 ‐ Maîtriser l’environnement agentique]] | Permissions, isolation, sécurité, configuration |
 | AG02 | Maîtriser le contexte | AGENTS.md, instructions, gestion du contexte, Context Engineering |
 
 ### Critères de réussite
