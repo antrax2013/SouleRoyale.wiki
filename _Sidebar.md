@@ -12,7 +12,7 @@
 - [[Cadrage]]
 
 ### Agentique
-
+- [[Parcours agentique]]
 - [[AG01 – Maîtriser l’environnement agentique|AG 01 ‐ Maîtriser l’environnement agentique]]
 
 ### Ressources
