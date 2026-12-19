@@ -228,8 +228,14 @@ flowchart TD
 La délégation d’une mission à un agent ne transfère pas
 la responsabilité des décisions humaines.
 
+L’humain reste responsable de la conservation de la connaissance
+et de la compréhension du produit, de son fonctionnement,
+de son architecture et des décisions qui ont conduit à sa conception.
+
 ### Responsabilités humaines
 
+- Conserver la connaissance et la compréhension fonctionnelle et technique du produit.
+- Maintenir la capacité à intervenir aisément et de manière autonome dans le code.
 - Définir les objectifs et les priorités.
 - Valider les estimations.
 - Arbitrer les décisions métier.
