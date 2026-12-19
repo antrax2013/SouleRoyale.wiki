@@ -84,7 +84,7 @@ son environnement d’exécution.
 
 | ID | Epic | Compétences visées |
 |---|---|---|
-| AG01 | [[AG01 – Maîtriser l’environnement agentique|AG 01 ‐ Maîtriser l’environnement agentique]] | Permissions, isolation, sécurité, configuration |
+| AG01 | [Maîtriser l’environnement agentique](https://github.com/antrax2013/SouleRoyale/wiki/AG-01-%E2%80%90-Ma%C3%AEtriser-l%E2%80%99environnement-agentique) | Permissions, isolation, sécurité, configuration |
 | AG02 | Maîtriser le contexte | AGENTS.md, instructions, gestion du contexte, Context Engineering |
 
 ### Critères de réussite
