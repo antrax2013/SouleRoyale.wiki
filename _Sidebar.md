@@ -4,7 +4,7 @@
 
 ### Produit
 
-- [[Le jeu|Soule royale ‐ Le jeu]]
+- [[Le jeu|Le jeu]]
 
 ### Organisation
 
