@@ -1,5 +1,5 @@
-Produit : développer Soule Royale pour pouvoir jouer contre une IA.
-Apprentissage : maîtriser progressivement le développement agentique.
+**Produit** : développer Soule Royale pour pouvoir jouer contre une IA.
+**Apprentissage **: maîtriser progressivement le développement agentique.
 
 ID | Epic | Features principales
 -- | -- | --
