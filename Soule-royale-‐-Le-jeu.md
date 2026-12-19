@@ -39,14 +39,3 @@ flowchart TD
     F --> G
     G --> I
 ```
-
-# Notre structure de découpage
-Niveau | Responsabilité | Exemple
--- | -- | --
-Epic | Capacité globale | Capitaine artificiel
-Feature | Capacité fonctionnelle | Générer un placement initial
-User Story | Besoin contextualisé | Disposer d’un adversaire correctement positionné
-Critères d’acceptation | Comportements vérifiables | Les 11 joueurs occupent une position autorisée
-Scénario Gherkin | Exemple concret | Placement d’une équipe complète
-Task | Travail technique | Implémenter la génération du placement
-
