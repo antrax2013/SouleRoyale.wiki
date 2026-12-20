@@ -34,6 +34,28 @@ Une implémentation doit accepter les situations prévues par le contrat, tenir 
 
 Si le contrat garantit des instructions pour une partie en cours sans historique, un capitaine ne peut pas exiger un appel préalable à `SetHistory`. Renvoyer un `Result.Failure` à la place d’une exception laisserait la violation intacte.
 
+### Ségrégation des interfaces (ISP)
+
+Définir les contrats à partir des besoins réels des consommateurs. Si la transmission d’une donnée suffit, la transmettre directement. Composer plusieurs interfaces quand leurs rôles sont complémentaires.
+
+Une méthode inutilisée par un consommateur ne justifie pas à elle seule une nouvelle interface. Examiner ce qu’elle impose. Une dépendance dédiée, un accès en écriture injustifié ou une responsabilité indépendante peuvent motiver la séparation.
+
+**Exemple.** Déterminer le vainqueur relève du moteur. Calculer des statistiques exploite les résultats du moteur et peut évoluer indépendamment de l’arbitrage.
+
+### Inversion des dépendances (DIP)
+
+L’injection détermine comment un composant reçoit ses collaborateurs. L’inversion concerne le sens des dépendances dans le code. Injecter une classe concrète laisse une référence directe à cette classe.
+
+- Définir les contrats selon les besoins du cœur de l’application. Les détails d’infrastructure s’adaptent à ces contrats.
+- Si l’application a besoin de rendre un match, elle peut définir `IGameRenderer`. L’adaptateur console implémente ce port. L’application doit pouvoir compiler sans référencer cet adaptateur.
+- Envisager un projet de contrats communs lorsque plusieurs applications réutilisent réellement ces contrats. Éviter les interfaces systématiques autour des règles pures et stables.
+
+### Orchestration
+
+L’orchestrateur coordonne les collaborateurs nécessaires à son cas d’usage. Un constructeur très fourni invite à vérifier leur cohésion. Extraire un service intermédiaire si sa responsabilité peut être nommée et justifiée.
+
+Proscrire les *Dependency Bags*, ces objets qui transportent des dépendances sans assumer de responsabilité propre. Regrouper les paramètres ne réduit pas le travail de coordination.
+
 ## Lisibilité et nommage
 
 - Nommer une fonction selon son intention. Organiser la lecture du général vers le détail.
@@ -57,11 +79,59 @@ Identifier l’origine de chaque contrainte. Le domaine porte les règles métie
 
 **Exemple.** Pour déplacer une période du 10–15 janvier au 20–25 janvier, appeler `ChangeDates` avec les deux dates. Le résultat ne doit pas dépendre de l’ordre d’affectation.
 
-## Validation et tests
+## Fonctions pures et immutabilité
+
+- Rendre les entrées explicites pour que le lecteur puisse raisonner localement. Un calcul pur produit le même résultat pour les mêmes entrées, sans modifier ses paramètres ni l’état extérieur.
+- Privilégier les données immuables et les contrats de lecture seule. Par défaut, les données confiées à la fonction restent la propriété de l’appelant.
+- Retourner un nouvel état pour une transformation. Une mutation strictement locale est acceptable si elle simplifie le calcul ou améliore ses performances sans effet observable.
+- Effectuer une copie défensive pour un besoin identifié, par exemple trier sans modifier l’ordre fourni par l’appelant. Une vue en lecture seule laisse d’autres détenteurs de la source libres de la modifier.
+- Isoler les effets de bord, notamment les accès au stockage et la journalisation, dans les composants qui en ont la responsabilité.
+
+### Collections et exécution différée
+
+Par défaut, matérialiser le résultat à la frontière du traitement. À l’intérieur, composer les étapes LINQ dans des fonctions privées nommées sans créer de collections intermédiaires inutiles. Vérifier combien de fois la source est énumérée.
+
+| Besoin du consommateur | Choix à privilégier |
+|---|---|
+| Bilan final d’une série de matchs | Agréger les compteurs en un passage et retourner le bilan. |
+| Export progressif de chaque match | Exposer un flux si cela répond au besoin. Préciser quand le calcul démarre, si une seconde lecture le relance et quand les erreurs remontent. |
+| Plusieurs analyses des mêmes matchs | Conserver les données utiles en mémoire ou sur disque selon leur volume. |
+| Écriture groupée | Traiter par lots si le coût des écritures individuelles le justifie. |
+
+**Risque.** Deux appels à `Count` avec des prédicats différents sur un générateur qui simule les matchs à chaque parcours peuvent compter les victoires rouges et bleues sur deux séries distinctes.
+
+## Bibliothèques et infrastructure
+
+### Choisir une solution
+
+1. Vérifier les capacités du langage et de sa bibliothèque standard.
+2. Avant de développer une solution technique maison, rechercher les bibliothèques existantes et les évaluer sur les cas réels du projet, notamment les cas limites.
+3. Évaluer la complexité du problème et notre maîtrise de ses subtilités. Pour une grammaire complexe comme CSS, privilégier un parseur éprouvé.
+4. Comparer les coûts d’intégration et de maintenance. Examiner maturité, sécurité, licence et dépendances transitives.
+5. Pour un problème simple et maîtrisé, envisager une solution maison si le coût des alternatives est disproportionné. Expliquer pourquoi les solutions évaluées ne conviennent pas.
+
+Un agent soumet tout ajout de dépendance à validation humaine avant installation.
+
+### Limiter la propagation du changement
+
+- Isoler une bibliothèque tierce derrière un adaptateur lorsque son remplacement obligerait à modifier de nombreux consommateurs. Garder les types propres à la bibliothèque hors des contrats métier.
+- Exprimer les besoins de persistance et de communication dans le vocabulaire du consommateur. Encapsuler `DbContext` et `HttpClient` dans les adaptateurs concernés.
+- Réutiliser les abstractions du framework qui répondent au besoin. Une seconde interface reproduisant simplement `ILogger<T>` serait redondante.
+
+### Journalisation
+
+Journaliser de préférence dans les services applicatifs et l’infrastructure. Préserver les entités métier et les calculs purs des dépendances de journalisation. Retirer toute instrumentation temporaire à la fin de l’investigation.
+
+Distinguer une trace de diagnostic d’un fait métier. Une trace n’est pas une garantie de reconstitution de la partie.
+
+## Validation et erreurs
 
 - Justifier tout contrôle préalable par une exigence métier ou technique. Éviter de refaire dans le repository les validations garanties par le modèle.
 - Refuser une écriture connue comme invalide. Éviter une requête de disponibilité avant chaque sauvegarde. Prévoir le traitement des échecs à l’exécution.
 - Privilégier le Result Pattern pour les échecs maîtrisés. Réserver les exceptions aux situations exceptionnelles.
+
+## Tests et TDD
+
 - Suivre le cycle TDD. Observer l’échec attendu, faire passer le test, puis simplifier en conservant les tests au vert.
 - Nommer localement les valeurs déterminantes du scénario. Préfixer par `any` les données dont la valeur précise importe peu.
 - Définir les résultats attendus indépendamment du code testé. Pour vérifier la limite des sept tours, déclarer `const int expectedNumberOfTurns = 7;` dans le test. Réutiliser la constante de production masquerait une modification accidentelle de cette limite.
@@ -89,3 +159,14 @@ Appliquer la Boy Scout Rule avec discernement. Justifier chaque changement, pré
 5. Vérifier la non-régression et attendre la validation avant de reprendre la Feature.
 
 L’agent ne doit effectuer aucun push. La clôture d’une issue reste une décision humaine.
+
+## Décisions de conception à laisser ouvertes
+
+Identifier le besoin et les conséquences d’un report avant d’adopter un mécanisme d’extension. Les agents proposent les choix structurants et attendent un arbitrage humain.
+
+| Sujet | Ce qui permettra de décider |
+|---|---|
+| Forme de `VictoryRules` | Comparer sur un cas réel une fonction statique, une implémentation injectée et une méthode d’interface par défaut. Évaluer lisibilité, substitution, tests et coût de modification. |
+| Historique du match | Préciser si l’on veut les états de fin de tour, le détail des actions ou une reconstruction complète. Un décorateur limité aux états initial et final ne peut pas retrouver tous les déplacements intermédiaires. |
+
+Ces pistes ne constituent pas des tâches à implémenter par anticipation.
