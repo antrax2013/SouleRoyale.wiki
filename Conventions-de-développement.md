@@ -132,9 +132,69 @@ Distinguer une trace de diagnostic d’un fait métier. Une trace n’est pas un
 
 ## Tests et TDD
 
-- Suivre le cycle TDD. Observer l’échec attendu, faire passer le test, puis simplifier en conservant les tests au vert.
-- Nommer localement les valeurs déterminantes du scénario. Préfixer par `any` les données dont la valeur précise importe peu.
-- Définir les résultats attendus indépendamment du code testé. Pour vérifier la limite des sept tours, déclarer `const int expectedNumberOfTurns = 7;` dans le test. Réutiliser la constante de production masquerait une modification accidentelle de cette limite.
+Un test décrit un comportement observable. Son nom doit permettre de comprendre la règle et le contexte dans lequel elle s’applique.
+
+Le TDD strict est la méthode par défaut. Il guide la conception et sécurise chaque étape. Un développeur humain peut choisir une approche plus simple et plus pertinente selon le contexte.
+
+**Pour un agent, toute dérogation au TDD strict exige un accord humain préalable.** Suspendre l’implémentation concernée, expliquer la difficulté, proposer une alternative justifiée et attendre la décision. L’accord vaut uniquement pour le cas présenté.
+
+### Développer par petits pas
+
+1. **Point de départ.** Exécuter les tests existants avant de modifier le code. Signaler tout échec initial et en distinguer les effets de ceux du changement.
+2. **Rouge.** Écrire le plus petit test qui révèle le comportement manquant. Pour un bug, reproduire l’anomalie avant de la corriger. Exécuter le test et expliquer pourquoi il échoue. Une erreur de configuration ne prouve rien sur le comportement métier.
+3. **Vert.** Écrire le minimum de code de production qui satisfait le test. Relancer le test ciblé et les tests concernés.
+4. **Refactoring.** Simplifier si un bénéfice est identifié. Garder les tests au vert et ne pas introduire de nouveau comportement pendant cette étape.
+5. **Validation.** Avant de proposer l’intégration, vérifier la compilation et exécuter la suite complète. Un rouge local est une étape du TDD. Ne pas intégrer une version qui casse le build ou les tests.
+
+Si un test passe dès sa création, vérifier ce qu’il démontre avant de changer le moteur. Il peut déjà couvrir un comportement existant. Ne pas provoquer artificiellement un échec.
+
+### Écrire des scénarios lisibles
+
+- Rendre visibles la situation initiale, l’action et le résultat attendu (*Arrange, Act, Assert*). Les commentaires de section sont facultatifs.
+- Nommer localement les valeurs qui déterminent le résultat. Préfixer par `any` les données dont la valeur précise importe peu, par exemple `anyPlayerName`.
+- Définir les attentes indépendamment de la production. Pour vérifier la limite des sept tours, déclarer `const int expectedNumberOfTurns = 7;` dans le test. Réutiliser la constante du moteur masquerait une modification accidentelle de cette limite.
+- Garder les données décisives visibles. Extraire une préparation commune seulement si elle clarifie le scénario. Éviter les helpers qui cachent la condition testée.
+- Rendre le test reproductible et indépendant de l’ordre d’exécution, des chemins propres à une machine, de l’heure courante et des tirages aléatoires non maîtrisés.
+
+### Exemple métier • Le septième tour
+
+Vérifier uniquement que le compteur vaut sept laisserait passer un moteur qui incrémente le compteur puis ignore les instructions. Le scénario suivant rend l’exécution du tour observable.
+
+```gherkin
+Scénario: Le dernier joueur peut marquer au septième tour
+  Étant donné que six tours se sont terminés sans but
+  Et que la soule est à une ligne de l’en-but rouge
+  Et que le joueur bleu n° 11 est en jeu, juste derrière la soule
+  Et que tous les autres joueurs restent immobiles
+  Quand le joueur bleu n° 11 avance au septième tour
+  Alors l’équipe bleue remporte la partie
+```
+
+Le rouge a l’initiative au septième tour. Le bleu n° 11 joue donc en dernier. Ce scénario distingue une résolution complète d’un arrêt prématuré, même après la vingt-et-unième instruction. Il reste à construire une situation atteignable dans le moteur. Vérifier séparément le match nul et l’arrêt immédiat après un but.
+
+### Une intention par test
+
+Regrouper les assertions qui décrivent un même résultat métier. Si une frappe met le joueur KO, son état et ses incapacités à avancer et à frapper peuvent être vérifiés ensemble. Privilégier une assertion groupée comme `ShouldSatisfyAllConditions` lorsque l’outil est disponible et que les vérifications sont indépendantes.
+
+Si le joueur est déjà KO au début du scénario, exprimer cette précondition dans le *Given*, par exemple avec `CreateKnockedOutPlayer()`. Faire confiance au helper. Si une vérification préalable est indispensable, l’isoler dans le *Given*. Réserver le *Then* aux conséquences de l’action testée.
+
+### Doubles de test et persistance
+
+Privilégier les composants réels simples et déterministes. Introduire un double lorsqu’il faut maîtriser un état complexe à préparer, une dépendance externe ou une source de variabilité. Un *stub* fournit une réponse contrôlée, un *fake* offre une implémentation simplifiée et un *mock* permet de vérifier une interaction prévue par le contrat.
+
+Tenir compte des tests existants. Séparer si possible la vérification de l’état à sauvegarder de celle de la persistance effective. Un test d’intégration peut confirmer que les données sont bien relues après écriture.
+
+Éviter un test qui confirme uniquement que `SaveAsync` délègue un appel. Si le contrat prévoit des résultats distincts en cas de réussite, de base indisponible ou de délai dépassé, vérifier chaque comportement attendu, y compris les exceptions spécifiques prévues.
+
+### Autonomie dans le cycle TDD
+
+Si un sous-composant exige plusieurs cycles TDD, l’agent peut garder le scénario initial rouge localement, le mettre temporairement de côté pour repartir du vert ou isoler la dépendance avec un double. Revenir au scénario initial et vérifier le comportement complet avant de conclure. Aucun test ne doit rester désactivé du fait de cette intervention.
+
+### Limites de la délégation
+
+- Respecter les permissions et le point d’arrêt de la mission. Une mission limitée à la reproduction d’un bug s’arrête après la démonstration de l’échec, avant toute correction.
+- Sans autorisation humaine explicite, ne pas supprimer, ignorer ou affaiblir un test existant. Si le test et la règle métier divergent, soumettre l’écart à arbitrage.
+- Une analyse en lecture seule peut identifier une anomalie probable. Seule une exécution effective permet d’annoncer un résultat de test.
 
 ## Refactoring et arbitrage
 
@@ -159,6 +219,21 @@ Appliquer la Boy Scout Rule avec discernement. Justifier chaque changement, pré
 5. Vérifier la non-régression et attendre la validation avant de reprendre la Feature.
 
 L’agent ne doit effectuer aucun push. La clôture d’une issue reste une décision humaine.
+
+## Compte rendu des agents
+
+Dans cette première phase, chaque agent fournit un compte rendu à la fin de chaque tâche, même mineure ou limitée à une analyse. Conserver les huit rubriques. Une phrase par rubrique peut suffire. Indiquer « Sans objet » lorsque la rubrique ne s’applique pas.
+
+| Rubrique | Contenu attendu |
+|---|---|
+| Objectif | Rappeler le besoin et le périmètre confié. |
+| Implémentation | Résumer les modifications ou les constats d’une analyse en lecture seule. |
+| Décisions techniques | Justifier les choix effectués. |
+| Tests | Préciser les comportements vérifiés, l’échec initial observé en TDD et les résultats finaux. Signaler toute vérification non exécutée et pourquoi. |
+| Écarts | Rappeler les dérogations validées et leur périmètre. |
+| Risques | Signaler les limites et incertitudes restantes. |
+| Vérification humaine | Désigner les points à examiner en priorité. |
+| Appropriation du code | Indiquer où reprendre le travail, par quel point d’entrée commencer et comment les composants concernés interagissent. |
 
 ## Décisions de conception à laisser ouvertes
 
