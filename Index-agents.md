@@ -20,10 +20,10 @@ Depuis la racine du wiki, lire uniquement les références associées à la miss
 
 | Référence | Fichier ou section |
 |---|---|
-| Conventions de développement | [Conventions-de-developpement.md](Conventions-de-developpement.md) |
+| Conventions de développement | [Conventions-de-développement.md](Conventions-de-développement.md) |
 | Cadrage | [Cadrage.md](Cadrage.md) |
 | Vision | [Soule Royale • Vision du projet](Soule-Royale-—-Vision-du-projet.md) |
-| Règles du jeu | À renseigner avec le fichier actif, hors sauvegarde |
-| Architecture | À renseigner avec le fichier ou la section de référence |
+| Règles du jeu | [Le-Jeu.md](Le-Jeu.md) |
+| Architecture | [Conventions-de-développement.md](Conventions-de-développement.md) |
 
 Pour un travail documentaire, utiliser les chemins explicitement fournis dans la mission. La consultation d’une page ne donne aucun droit de consulter ses liens.

@@ -99,6 +99,10 @@ des actions suivantes.
 
 ## Mécanismes de jeu
 
+Lorsqu’une instruction de déplacement conduirait un joueur hors des limites du terrain, cette instruction est sans effet. Le joueur conserve sa position et la résolution des instructions suivantes se poursuit normalement.
+
+Cette règle s’applique aux deux équipes.
+
 ### Immobilité
 
 Un joueur qui reçoit l’instruction de rester immobile conserve sa position
