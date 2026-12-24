@@ -143,7 +143,9 @@ Le TDD strict est la méthode par défaut. Il guide la conception et sécurise c
 1. **Point de départ.** Exécuter les tests existants avant de modifier le code. Signaler tout échec initial et en distinguer les effets de ceux du changement.
 2. **Rouge.** Écrire le plus petit test qui révèle le comportement manquant. Pour un bug, reproduire l’anomalie avant de la corriger. Exécuter le test et expliquer pourquoi il échoue. Une erreur de configuration ne prouve rien sur le comportement métier.
 3. **Vert.** Écrire le minimum de code de production qui satisfait le test. Relancer le test ciblé et les tests concernés.
-4. **Refactoring.** Simplifier si un bénéfice est identifié. Garder les tests au vert et ne pas introduire de nouveau comportement pendant cette étape.
+4. **Refactoring.** 
+	Examiner systématiquement les possibilités d’amélioration de la lisibilité, de la cohésion et de l’expression des intentions, dans le code de production comme dans les tests. Appliquer les principes de la section « Refactoring et arbitrage ». 
+	Garder les tests au vert et ne pas introduire de nouveau comportement pendant cette étape.
 5. **Validation.** Avant de proposer l’intégration, vérifier la compilation et exécuter la suite complète. Un rouge local est une étape du TDD. Ne pas intégrer une version qui casse le build ou les tests.
 
 Si un test passe dès sa création, vérifier ce qu’il démontre avant de changer le moteur. Il peut déjà couvrir un comportement existant. Ne pas provoquer artificiellement un échec.
@@ -170,13 +172,19 @@ Scénario: Le dernier joueur peut marquer au septième tour
   Alors l’équipe bleue remporte la partie
 ```
 
-Le rouge a l’initiative au septième tour. Le bleu n° 11 joue donc en dernier. Ce scénario distingue une résolution complète d’un arrêt prématuré, même après la vingt-et-unième instruction. Il reste à construire une situation atteignable dans le moteur. Vérifier séparément le match nul et l’arrêt immédiat après un but.
+Le rouge a l’initiative au septième tour. Le bleu n° 11 joue donc en dernier. Ce scénario distingue une résolution complète d’un arrêt prématuré, même après la vingt-et-unième instruction. Il reste à construire une situation atteignable dans le moteur. 
+Vérifier également le match nul et l’arrêt immédiat après un but, en s’appuyant sur les scénarios existants lorsque leur enrichissement suffit à démontrer ces comportements.
 
 ### Une intention par test
 
 Regrouper les assertions qui décrivent un même résultat métier. Si une frappe met le joueur KO, son état et ses incapacités à avancer et à frapper peuvent être vérifiés ensemble. Privilégier une assertion groupée comme `ShouldSatisfyAllConditions` lorsque l’outil est disponible et que les vérifications sont indépendantes.
 
 Si le joueur est déjà KO au début du scénario, exprimer cette précondition dans le *Given*, par exemple avec `CreateKnockedOutPlayer()`. Faire confiance au helper. Si une vérification préalable est indispensable, l’isoler dans le *Given*. Réserver le *Then* aux conséquences de l’action testée.
+
+
+Avant de proposer un nouveau scénario, examiner les comportements déjà couverts par les tests existants.
+Privilégier l’enrichissement d’un scénario existant lorsque les assertions supplémentaires portent sur les conséquences d’une même action métier et que la lisibilité du scénario est préservée.
+Chaque nouveau scénario doit apporter une garantie supplémentaire identifiable. Rechercher la pertinence de la couverture plutôt que le nombre de tests.
 
 ### Doubles de test et persistance
 
@@ -208,6 +216,10 @@ Appliquer la Boy Scout Rule avec discernement. Justifier chaque changement, pré
 | Amélioration indépendante | La signaler sans intervenir. |
 | Préférence cosmétique sans bénéfice identifié | S’abstenir. |
 
+Lors du refactoring, rechercher les concepts implicites introduits pendant le développement.Identifier les données et les comportements qui participent à une même responsabilité. Évaluer la pertinence de leur regroupement.
+Privilégier les types nommés lorsque ceux-ci expriment mieux un concept que des tuples ou des ensembles de paramètres.Extraire les traitements dans des fonctions nommées lorsque cela facilite la lecture et homogénéise les niveaux d’abstraction.
+Appliquer ces principes au code de production comme au code de test.La création d’une abstraction doit apporter un bénéfice concret en matière de lisibilité, de cohésion ou de maintenance. Elle ne doit pas anticiper un besoin hypothétique
+
 **Exemple du bouclier.** Simplifier au préalable le calcul des dégâts à comportement constant relève d’une tâche préparatoire. Introduire l’état de protection et adapter les conséquences d’une frappe relève de la Feature.
 
 ### Règle d’escalade des agents
@@ -224,6 +236,12 @@ L’agent ne doit effectuer aucun push. La clôture d’une issue reste une déc
 
 Dans cette première phase, chaque agent fournit un compte rendu à la fin de chaque tâche, même mineure ou limitée à une analyse. Conserver les huit rubriques. Une phrase par rubrique peut suffire. Indiquer « Sans objet » lorsque la rubrique ne s’applique pas.
 
+Privilégier une communication concise et dense en informations, aussi bien dans les échanges intermédiaires que dans les comptes rendus.
+
+Présenter les faits, les décisions, leurs justifications, les risques et les arbitrages attendus. Éviter de répéter les informations déjà communiquées ou les décisions déjà validées.
+
+Adapter le niveau de détail à la complexité du sujet et aux besoins de compréhension du développeur humain.
+
 | Rubrique | Contenu attendu |
 |---|---|
 | Objectif | Rappeler le besoin et le périmètre confié. |
@@ -233,7 +251,7 @@ Dans cette première phase, chaque agent fournit un compte rendu à la fin de ch
 | Écarts | Rappeler les dérogations validées et leur périmètre. |
 | Risques | Signaler les limites et incertitudes restantes. |
 | Vérification humaine | Désigner les points à examiner en priorité. |
-| Appropriation du code | Indiquer où reprendre le travail, par quel point d’entrée commencer et comment les composants concernés interagissent. |
+| Appropriation du code | Identifier explicitement le point d’entrée du comportement concerné (fichier, classe et méthode). Indiquer le chemin de lecture recommandé et les principales interactions entre les composants afin de faciliter la compréhension et la reprise du code. |
 
 ## Décisions de conception à laisser ouvertes
 
